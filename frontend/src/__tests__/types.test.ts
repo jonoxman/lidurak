@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createGame, createPresetGame, getGameView } from '../api/client';
+import { createGame, getGameView } from '../api/client';
 import {
   buildCoverCard,
   buildDeclareSurrender,
@@ -433,54 +433,6 @@ describe('chaos mode and bot projections', () => {
     expect(() =>
       parsePlayerGameView({ ...sampleView, redirectTargetId: 3 }),
     ).toThrow(/redirectTargetId/);
-  });
-});
-
-describe('QA scenario presets', () => {
-  it('starts a scripted position through POST /api/games/preset', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({
-        gameId: 'g1',
-        players: [
-          { id: 'p0', name: 'Alice' },
-          { id: 'p1', name: 'Bob' },
-        ],
-        playerTypes: ['human', 'human'],
-        defaultPlayerId: 'p1',
-      }),
-    });
-    vi.stubGlobal('fetch', fetchMock);
-
-    const created = await createPresetGame('qa-single-card');
-
-    expect(fetchMock).toHaveBeenCalledWith('/api/games/preset', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ preset: 'qa-single-card' }),
-    });
-    expect(created).toEqual({
-      gameId: 'g1',
-      players: ['p0', 'p1'],
-      playerTypes: ['human', 'human'],
-      defaultPlayerId: 'p1',
-    });
-    vi.unstubAllGlobals();
-  });
-
-  it('surfaces the server error for an unknown preset', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 400,
-        json: async () => ({ error: 'Unknown preset: nope' }),
-      }),
-    );
-
-    await expect(createPresetGame('nope')).rejects.toThrow(/Unknown preset/);
-    vi.unstubAllGlobals();
   });
 });
 

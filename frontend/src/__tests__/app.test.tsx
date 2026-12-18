@@ -165,7 +165,7 @@ describe('App', () => {
   it('routes / to the lobby', async () => {
     render(<App />);
 
-    expect(await screen.findByRole('button', { name: 'Create Game' })).toBeTruthy();
+    expect(await screen.findByTestId('m2-lobby')).toBeTruthy();
     expect(screen.queryByTestId('waiting-room')).toBeNull();
     expect(fetchGameView).not.toHaveBeenCalled();
   });
@@ -205,7 +205,7 @@ describe('App', () => {
     expect(window.location.pathname).toBe('/');
     expect(window.location.search).toBe('');
     expect(window.location.hash).toBe('');
-    expect(await screen.findByRole('button', { name: 'Create Game' })).toBeTruthy();
+    expect(await screen.findByTestId('m2-lobby')).toBeTruthy();
     expect(screen.queryByTestId('waiting-room')).toBeNull();
   });
 
@@ -222,7 +222,7 @@ describe('App', () => {
     expect(window.location.pathname).toBe('/');
     expect(window.location.search).toBe('');
     expect(window.location.hash).toBe('');
-    expect(await screen.findByRole('button', { name: 'Create Game' })).toBeTruthy();
+    expect(await screen.findByTestId('m2-lobby')).toBeTruthy();
   });
 
   it('T-90-feedback-3 ITEM-3b: the in-game Leave control returns to exact /', async () => {
@@ -237,12 +237,12 @@ describe('App', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/'));
     expect(window.location.search).toBe('');
     expect(window.location.hash).toBe('');
-    expect(await screen.findByRole('button', { name: 'Create Game' })).toBeTruthy();
+    expect(await screen.findByTestId('m2-lobby')).toBeTruthy();
   });
 
   it('T-90-feedback-3 ITEM-3b: no rendered anchor anywhere carries a #/ or # href', async () => {
     render(<App />);
-    await screen.findByRole('button', { name: 'Create Game' });
+    await screen.findByTestId('m2-lobby');
 
     const anchors = Array.from(document.querySelectorAll('a'));
     expect(anchors.length).toBeGreaterThan(0);
@@ -256,7 +256,7 @@ describe('App', () => {
   it('does not repeat the Lidurak title below the header bar', async () => {
     render(<App />);
 
-    await screen.findByRole('button', { name: 'Create Game' });
+    await screen.findByTestId('m2-lobby');
 
     expect(document.querySelector('.app-title')).toBeNull();
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
@@ -264,7 +264,7 @@ describe('App', () => {
 
   it('shows the local lobby by default', async () => {
     render(<App />);
-    expect(await screen.findByRole('button', { name: 'Create Game' })).toBeTruthy();
+    expect(await screen.findByTestId('m2-lobby')).toBeTruthy();
   });
 
   it('mounts the universal site header above the lobby', async () => {
@@ -274,7 +274,7 @@ describe('App', () => {
     expect(header.getAttribute('data-zone')).toBe('site-header');
     expect(screen.getByRole('link', { name: 'LIDURAK' }).getAttribute('href')).toBe('/');
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeTruthy();
-    await screen.findByRole('button', { name: 'Create Game' });
+    await screen.findByTestId('m2-lobby');
   });
 
   it('waits on the loading view instead of the lobby until the backend is ready', async () => {
@@ -284,42 +284,31 @@ describe('App', () => {
     const loading = await screen.findByTestId('server-loading');
     expect(loading.getAttribute('role')).toBe('status');
     expect(loading.textContent).toContain('Starting game server, please wait');
-    expect(screen.queryByRole('button', { name: 'Create Game' })).toBeNull();
+    expect(screen.queryByTestId('m2-lobby')).toBeNull();
 
     checkServerHealth.mockResolvedValue(true);
     await waitFor(
-      () => expect(screen.getByRole('button', { name: 'Create Game' })).toBeTruthy(),
+      () => expect(screen.getByTestId('m2-lobby')).toBeTruthy(),
       { timeout: 3000 },
     );
   });
 
-  it('T-90: lobby controls use the royal-blue selection family in light mode', async () => {
+  it('T-90: lobby mounts the M2 shell and the Rematch banner uses the royal-blue family', async () => {
     render(<App />);
 
-    const create = await screen.findByRole('button', { name: 'Create Game' });
-    expect(create.classList.contains('green')).toBe(true);
+    await screen.findByTestId('m2-lobby');
+    expect(screen.getByRole('tab', { name: 'Quick Pairing' })).toBeTruthy();
 
-    // The player-count control is the lobby's active player selector.
-    const playerCount = document.querySelector('.lobby-form .field select');
-    expect(playerCount).not.toBeNull();
-
+    // The game-over Rematch banner keeps the cobalt family in both themes.
     expect(
-      cssRule(appCss, "html[data-theme='light'] .lobby-form .field select:focus-visible"),
-    ).toContain('var(--ui-select-glow)');
-    // T-90-4 ITEM-5: the lobby's primary action is flat at rest in Light mode
-    // and only picks up the cobalt glow on hover.
-    expect(appCss).toMatch(
-      /html\[data-theme='light'\] \.lobby-form \.action-button\.green\s*\{\s*box-shadow: none;/,
-    );
+      cssRule(appCss, '.game-over-banner .action-button.banner-rematch-button'),
+    ).toContain('background: var(--ui-select-accent)');
     expect(
-      cssRule(appCss, "html[data-theme='light'] .lobby-form .action-button.green:hover"),
+      cssRule(
+        appCss,
+        "html[data-theme='light'] .game-over-banner .action-button.banner-rematch-button:hover",
+      ),
     ).toContain('var(--ui-select-glow)');
-
-    // The primary button is blue, never the attacker green.
-    expect(cssRule(appCss, '.lobby-form .action-button.green')).toContain(
-      'background: var(--ui-select-accent)',
-    );
-    expect(appCss).not.toMatch(/\.lobby-form[^{]*{[^}]*#22c55e/);
   });
 });
 
@@ -346,7 +335,6 @@ describe('T-90 semantic feature color system', () => {
       '.cardback-option.active',
       '.pack-option.active',
       '.hotseat-tab.active',
-      '.qa-scenario-button:hover',
       '.review-nav-button:hover',
     ];
     for (const selector of selectors) {
@@ -358,16 +346,6 @@ describe('T-90 semantic feature color system', () => {
     }
     expect(cssRule(tableCss, '.sort-select')).toContain('var(--ui-select-border)');
     expect(cssRule(tableCss, '.sort-select:hover')).toContain('var(--ui-select-glow)');
-    expect(cssRule(appCss, '.field select:focus-visible')).toContain(
-      'var(--ui-select-accent)',
-    );
-    expect(
-      cssRule(appCss, "html[data-theme='light'] .lobby-form .field select:focus-visible"),
-    ).toContain('var(--ui-select-accent)');
-    expect(cssRule(appCss, '.lobby-form .action-button.green')).toContain(
-      'background: var(--ui-select-accent)',
-    );
-    expect(cssRule(appCss, '.checkbox-field input')).toContain('accent-color: var(--ui-select-accent)');
     expect(cssRule(appCss, ".setting-row input[type='range']")).toContain(
       'accent-color: var(--ui-select-accent)',
     );

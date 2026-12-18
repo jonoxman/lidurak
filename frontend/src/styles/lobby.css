@@ -11,10 +11,9 @@
  *
  * T-96b: the M2 selection chrome (tabs, quick-pair tiles, segmented controls,
  * checkboxes, primary/secondary buttons and the guest identity controls) uses
- * Milestone 1's Royal Blue / Cobalt `--ui-select-*` family, exactly like the
- * `.lobby-form` controls directly below it, so both lobby generations share one
- * palette and follow `Theme -> Palettes`. Green stays reserved for live status
- * (connection badge, pool badges, the searching spinner).
+ * Milestone 1's Royal Blue / Cobalt `--ui-select-*` family, so the whole lobby
+ * shares one palette and follows `Theme -> Palettes`. Green stays reserved for
+ * live status (connection badge, pool badges, the searching spinner).
  */
 
 .m2-lobby {
@@ -799,13 +798,5 @@ html[data-theme='light'] .create-seat-option:focus-visible:not(:disabled) {
     margin-inline: auto;
     padding: 1.25rem;
   }
-}
-
-.local-game-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-  min-width: 0;
-  margin-top: 1.25rem;
 }
 
