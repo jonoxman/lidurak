@@ -56,14 +56,6 @@ object CreateGameRequest:
     )
   }
 
-/** Body of `POST /api/games/preset`. */
-case class PresetRequest(preset: String)
-
-object PresetRequest:
-  given Decoder[PresetRequest] = Decoder.instance { cursor =>
-    cursor.downField("preset").as[String].map(PresetRequest.apply)
-  }
-
 /** Body of `POST /api/games/:gameId/presence`. */
 case class PresenceRequest(playerId: String, isPresent: Boolean = true)
 
@@ -98,18 +90,6 @@ object GameRoutes:
 
     case req @ POST -> Root / "api" / "games" =>
       createRoom(manager, req)
-
-    case req @ POST -> Root / "api" / "games" / "preset" =>
-      createPresetRoom(manager, req)
-
-    // Documented path form (T-90 ITEM-4): the preset id in the URL, no body at
-    // all, so a QA scenario is one plain `curl`/anchor away.
-    case POST -> Root / "api" / "games" / "preset" / presetId =>
-      startPreset(manager, presetId)
-
-    // Debug aliases for the very same preset rooms.
-    case POST -> Root / "api" / "debug" / "preset" / presetId =>
-      startPreset(manager, presetId)
 
     case req @ POST -> Root / "api" / "game" / "create" =>
       createRoom(manager, req)
@@ -181,57 +161,6 @@ object GameRoutes:
       chaosMode = request.chaosMode,
       transparentMode = request.transparentMode.getOrElse(false),
       devMode = request.devMode.getOrElse(true)
-    )
-
-  /**
-   * Starts one of the scripted QA positions in a fresh room, so a reviewer can
-   * jump straight to a Chaos table, a half-off surrender or an endgame.
-   */
-  private def createPresetRoom(manager: GameManager, req: Request[IO]): IO[Response[IO]] =
-    req.as[Json].attempt.flatMap {
-      case Left(error) =>
-        BadRequest(errorBody(s"Invalid JSON body: ${describe(error)}"))
-      case Right(json) =>
-        json.as[PresetRequest] match
-          case Left(error) =>
-            BadRequest(errorBody(s"Invalid preset request: ${error.getMessage}"))
-          case Right(request) =>
-            startPreset(manager, request.preset)
-    }
-
-  /**
-   * Starts the scripted QA position `presetId` and answers with the new room and
-   * its opening seat. Shared by the body form (`POST /api/games/preset`), the
-   * path form (`POST /api/games/preset/:presetId`) and its debug alias
-   * (`POST /api/debug/preset/:presetId`), so all three behave identically.
-   */
-  private def startPreset(manager: GameManager, presetId: String): IO[Response[IO]] =
-    manager
-      .createPreset(presetId)
-      .flatMap {
-        case Left(error) => BadRequest(errorBody(error))
-        case Right(room) =>
-          room.stateRef.get.flatMap(state => Ok(presetResponse(room, state)))
-      }
-      .handleErrorWith(failure => errorResponse(failure))
-
-  /** The preset's room plus the seat the table should open on. */
-  private def presetResponse(room: GameRoom, state: GameState): Json =
-    val players = state.players.map { player =>
-      Json.obj("id" -> player.id.asJson, "name" -> player.name.asJson)
-    }
-    Json.obj(
-      "gameId" -> room.gameId.asJson,
-      "players" -> Json.fromValues(players),
-      "playerTypes" -> Json.fromValues(state.players.indices.map { idx =>
-        Json.fromString(state.config.seatType(idx))
-      }),
-      "transparentMode" -> state.config.transparentMode.asJson,
-      "devMode" -> state.config.devMode.asJson,
-      "defaultPlayerId" -> room.defaultPlayerId
-        .filter(state.players.map(_.id).contains)
-        .getOrElse(state.players.headOption.map(_.id).getOrElse("p0"))
-        .asJson
     )
 
   /**
