@@ -1,8 +1,9 @@
 <!-- Write your plain-English UI/UX feedback, bugs, or usability requests below this line. -->
 <!-- Note: Your previous feedback is always backed up in BACKUP_FEEDBACK.md and .reviews/feedback_archive/ -->
-# QA responses
-3. Bug: On first loading the page, the generic "Guest" name is shown. Only after reloading the page does the generated Guest-XXXX name display. The same name should display consistently from the moment the user loads the page - at no time should the user be able to see a generic placeholder.
-6. It seems to work correctly. However, also grey out the 36 card option in the Create a Game menu if it is not valid to select (because there are 4 players). 
+# QA Responses
+1. The Guest-XXXX name on first load is not the same when on the waiting for server page as on the main lobby page after the server has loaded. Since the user should never be able to access the site before the server has loaded, display a generic Guest tag for this situation specifically.
+2. The mouse cursor changes when mousing over the greyed-out option. This is not required - keep the grey-out as is, but the mouse cursor should not change when mousing over it (it should not even register as a clickable element).
 
 # New
-1. Clicking the top-left LIDURAK logo in the header bar returns the user to the home page correctly, but keeps the current URL shown in the browser bar the same, adding #/ at the end of it. Instead, it should just go back to the homepage and set the URL to be exactly the home page. Also apply this change to any other such navigation elements (if there are any) - no element should ever put #/ at the end of the URL.
+1. Remove the "Local game" section in the lobby as well as all of the Milestone 1 presets; they are no longer needed.
+
