@@ -10,7 +10,6 @@ vi.mock('../api/client', async (importOriginal) => {
     getGameReplay: vi.fn(),
     sendAction: vi.fn(),
     createGame: vi.fn(),
-    createPresetGame: vi.fn(),
   };
 });
 
@@ -542,7 +541,6 @@ const getGameView = client.getGameView as unknown as ReturnType<typeof vi.fn>;
 const getGameReplay = client.getGameReplay as unknown as ReturnType<typeof vi.fn>;
 const sendAction = client.sendAction as unknown as ReturnType<typeof vi.fn>;
 const createGameMock = client.createGame as unknown as ReturnType<typeof vi.fn>;
-const createPresetGameMock = client.createPresetGame as unknown as ReturnType<typeof vi.fn>;
 
 describe('GamePage', () => {
   beforeEach(() => {
@@ -550,7 +548,6 @@ describe('GamePage', () => {
     getGameReplay.mockReset();
     sendAction.mockReset();
     createGameMock.mockReset();
-    createPresetGameMock.mockReset();
     wsState.onUpdate = null;
     wsState.presence = [];
     Object.values(audio).forEach((spy) => spy.mockClear());
@@ -2750,17 +2747,14 @@ describe('GamePage', () => {
       cssRule(tableCss, "[data-theme='light'] .presence-dot.present"),
     ).toContain('rgba(21, 128, 61, 0.7)');
 
-    // Left sidebar: QA buttons and replay controls stay blue; the PLAYERS
-    // rows use the new high-contrast status tag palette instead of a POV tab.
+    // Left sidebar: replay controls stay blue; the PLAYERS rows use the new
+    // high-contrast status tag palette instead of a POV tab.
     expect(cssRule(appCss, ":root[data-theme='light'] .status-tag.passed-tag")).toContain(
       'background: #cbd5e1',
     );
     expect(cssRule(appCss, ":root[data-theme='light'] .status-tag.passed-tag")).toContain(
       'border: none',
     );
-    expect(
-      cssRule(appCss, "html[data-theme='light'] .qa-scenario-button:hover"),
-    ).toContain('var(--ui-select-glow)');
     expect(
       cssRule(appCss, "html[data-theme='light'] .review-nav-button:hover"),
     ).toContain('var(--ui-select-glow)');
@@ -2980,44 +2974,22 @@ describe('GamePage', () => {
     expect(screen.getByTestId('player-status-tag-p2').textContent).toBe('WINNER');
   });
 
-  it('T-90: lists only the seven current-round QA presets and opens them in a click', async () => {
+  it('renders no Milestone 1 preset panel in the left sidebar and keeps How to Play', async () => {
     getGameView.mockResolvedValue(view);
     getGameReplay.mockResolvedValue({ gameId: 'game-1', moves: [], frames: [] });
-    createPresetGameMock.mockResolvedValue({
-      gameId: 'preset-1',
-      players: ['p0', 'p1', 'p2'],
-      playerTypes: ['human', 'human', 'human'],
-      defaultPlayerId: 'p1',
-    });
-    const onNavigateGame = vi.fn();
 
-    render(
-      <GamePage
-        gameId="game-1"
-        playerId="p0"
-        onSwitchPlayer={() => {}}
-        onNavigateGame={onNavigateGame}
-      />,
+    render(<GamePage gameId="game-1" playerId="p0" onSwitchPlayer={() => {}} />);
+
+    await waitFor(() =>
+      expect(document.querySelector('[data-zone="sidebar-left"]')).not.toBeNull(),
     );
+    const sidebar = document.querySelector('[data-zone="sidebar-left"]') as HTMLElement;
 
-    const panel = await screen.findByTestId('qa-scenarios');
-    expect(panel.closest('[data-zone="sidebar-left"]')).not.toBeNull();
-    // Exactly seven presets — no legacy scenario can hide in the list.
-    expect(within(panel).getAllByRole('button')).toHaveLength(7);
-    expect(
-      within(panel).getAllByRole('button').map((button) => button.getAttribute('data-preset')),
-    ).toEqual([
-      'qa-table-collapse-right',
-      'qa-surrender-timer',
-      'qa-normal-6-actions',
-      'qa-medium-14-expand',
-      'qa-large-30-compress',
-      'qa-single-card',
-      'qa-fast-bots',
-    ]);
-    expect(
-      within(panel).getAllByRole('button').map((button) => button.textContent),
-    ).toEqual([
+    expect(within(sidebar).queryByTestId('qa-scenarios')).toBeNull();
+    expect(sidebar.querySelectorAll('[data-preset]')).toHaveLength(0);
+    expect(sidebar.querySelector('.qa-scenario-button')).toBeNull();
+    expect(within(sidebar).queryByRole('heading', { name: /QA Scenarios/i })).toBeNull();
+    for (const label of [
       'Table Collapse (Edge & Row)',
       'Active Surrender & Timer',
       '6-Card 10s & Actions',
@@ -3025,94 +2997,12 @@ describe('GamePage', () => {
       '30-Card Compress & Part',
       '1-Card Hand (No Part)',
       'Fast Bots (75% Faster)',
-    ]);
-
-    // Every preset of the previous rounds is pruned from the live UI.
-    for (const legacy of [
-      'throw-in-visibility-4p',
-      'throw-in-capacity-cap',
-      'huge-hand-36',
-      'huge-hand-52',
-      '3p-redirect-bob',
-      'chaos-4p',
-      'surrender-half-off',
-      'full-hand-pickup',
-      'defenseless-surrender',
-      'discard-and-endgame',
-      'throw-in-multi-qa',
-      'large-hand-stress',
-      'throw-in-visibility-3p',
-      'mega-hand-30',
-      'transparent-mode',
-      'light-theme-gradient',
     ]) {
-      expect(within(panel).queryByTestId(`preset-btn-${legacy}`)).toBeNull();
+      expect(within(sidebar).queryByRole('button', { name: label })).toBeNull();
     }
 
-    // ITEM-1e: the collapse scenario sends its exact preset id.
-    const collapse = within(panel).getByRole('button', {
-      name: 'Table Collapse (Edge & Row)',
-    }) as HTMLButtonElement;
-    fireEvent.click(collapse);
-
-    await waitFor(() =>
-      expect(createPresetGameMock).toHaveBeenCalledWith('qa-table-collapse-right'),
-    );
-    await waitFor(() => expect(onNavigateGame).toHaveBeenCalledWith('preset-1', 'p1'));
-    await waitFor(() => expect(collapse.disabled).toBe(false));
-
-    // ITEM-4b: the surrender timer scenario sends its exact preset id.
-    const surrender = within(panel).getByRole('button', {
-      name: 'Active Surrender & Timer',
-    }) as HTMLButtonElement;
-    fireEvent.click(surrender);
-
-    await waitFor(() => expect(createPresetGameMock).toHaveBeenCalledWith('qa-surrender-timer'));
-    await waitFor(() => expect(onNavigateGame).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(surrender.disabled).toBe(false));
-
-    fireEvent.click(within(panel).getByRole('button', { name: '6-Card 10s & Actions' }));
-
-    await waitFor(() => expect(createPresetGameMock).toHaveBeenCalledWith('qa-normal-6-actions'));
-    await waitFor(() => expect(onNavigateGame).toHaveBeenCalledTimes(3));
-
-    // ITEM-NEW3: the fast-bot room sends its exact preset id too.
-    fireEvent.click(within(panel).getByRole('button', { name: 'Fast Bots (75% Faster)' }));
-
-    await waitFor(() => expect(createPresetGameMock).toHaveBeenCalledWith('qa-fast-bots'));
-    await waitFor(() => expect(onNavigateGame).toHaveBeenCalledTimes(4));
-  });
-
-  it('T-90-feedback-5: opens the Fast Bots preset from the left sidebar', async () => {
-    getGameView.mockResolvedValue(view);
-    getGameReplay.mockResolvedValue({ gameId: 'game-1', moves: [], frames: [] });
-    createPresetGameMock.mockResolvedValue({
-      gameId: 'fast-bots',
-      players: ['p0', 'p1', 'p2', 'p3'],
-      playerTypes: ['human', 'basicBot', 'basicBot', 'basicBot'],
-      defaultPlayerId: 'p0',
-    });
-    const onNavigateGame = vi.fn();
-
-    render(
-      <GamePage
-        gameId="game-1"
-        playerId="p0"
-        onSwitchPlayer={() => {}}
-        onNavigateGame={onNavigateGame}
-      />,
-    );
-
-    const panel = await screen.findByTestId('qa-scenarios');
-    expect(panel.closest('[data-zone="sidebar-left"]')).not.toBeNull();
-    const button = within(panel).getByTestId('preset-btn-qa-fast-bots');
-    expect(button.textContent).toBe('Fast Bots (75% Faster)');
-
-    fireEvent.click(button);
-
-    await waitFor(() => expect(createPresetGameMock).toHaveBeenCalledWith('qa-fast-bots'));
-    await waitFor(() => expect(onNavigateGame).toHaveBeenCalledWith('fast-bots', 'p0'));
-    await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+    // The How to Play panel stays in the left sidebar.
+    expect(within(sidebar).getByRole('heading', { name: 'How to Play' })).toBeTruthy();
   });
 
   it('T-90-feedback-3: light mode paints the paler highlights live', async () => {
@@ -3291,7 +3181,6 @@ describe('GamePage client auto-surrender and auto-pass delays', () => {
     getGameReplay.mockReset();
     sendAction.mockReset();
     createGameMock.mockReset();
-    createPresetGameMock.mockReset();
     wsState.onUpdate = null;
     wsState.presence = [];
     Object.values(audio).forEach((spy) => spy.mockClear());
@@ -3627,7 +3516,6 @@ describe('T-90-feedback-2 live table highlight presets and intensity', () => {
     getGameReplay.mockReset();
     sendAction.mockReset();
     createGameMock.mockReset();
-    createPresetGameMock.mockReset();
     wsState.onUpdate = null;
     wsState.presence = [];
   });
@@ -3853,7 +3741,6 @@ describe('T-90-feedback-20261105_221105-3: throw-in gate, multi-card throw-in an
     getGameView.mockReset();
     getGameReplay.mockReset();
     sendAction.mockReset();
-    createPresetGameMock.mockReset();
     wsState.onUpdate = null;
     getGameReplay.mockResolvedValue({ gameId: 'game-1', moves: [], frames: [] });
     window.location.hash = '';
@@ -4241,7 +4128,6 @@ describe('T-90-feedback-20261105_221105-3 round 2: throw-in gate precision', () 
     getGameView.mockReset();
     getGameReplay.mockReset();
     sendAction.mockReset();
-    createPresetGameMock.mockReset();
     wsState.onUpdate = null;
     getGameReplay.mockResolvedValue({ gameId: 'game-1', moves: [], frames: [] });
   });
@@ -4329,7 +4215,6 @@ describe('T-90-feedback-20261106_111512-3: backend canThrowIn gate', () => {
   beforeEach(() => {
     getGameView.mockReset();
     getGameReplay.mockReset();
-    createPresetGameMock.mockReset();
     wsState.onUpdate = null;
     getGameReplay.mockResolvedValue({ gameId: 'game-1', moves: [], frames: [] });
     window.location.hash = '';
@@ -4420,7 +4305,6 @@ describe('T-90-feedback-20261123_020207-5: Table Collapse consecutive throw-ins'
     getGameView.mockReset();
     getGameReplay.mockReset();
     sendAction.mockReset();
-    createPresetGameMock.mockReset();
     wsState.onUpdate = null;
     getGameReplay.mockResolvedValue({ gameId: 'game-1', moves: [], frames: [] });
   });

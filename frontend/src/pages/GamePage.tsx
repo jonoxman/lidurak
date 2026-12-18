@@ -4,10 +4,8 @@ import { GameTable, TableDeck, cardKey, defenderDoubleClickAction } from '../com
 import { SortBar, type SortMode } from '../components/SortBar';
 import {
   createGame,
-  createPresetGame,
   getGameReplay,
   getGameView,
-  QA_SCENARIOS,
   sendAction as sendActionRest,
 } from '../api/client';
 import { GameWebSocket } from '../api/websocket';
@@ -389,7 +387,7 @@ export interface GamePageProps {
   gameId: string;
   playerId: string;
   onSwitchPlayer: (playerId: string) => void;
-  /** Opens another match (rematch or QA preset); the router owns the URL. */
+  /** Opens another match (rematch); the router owns the URL. */
   onNavigateGame?: (gameId: string, playerId?: string) => void;
   /** Leaves the table; defaults to the root URL when the router owns it. */
   onLeaveGame?: () => void;
@@ -452,10 +450,8 @@ function LocalGamePage({
   // Item 12: the recorded match and the frame the review controls are showing.
   const [replay, setReplay] = useState<GameReplay | null>(null);
   const [replayFrameIdx, setReplayFrameIdx] = useState(0);
-  // ITEM-PB-9: rematch / QA preset progress and the failure line, if any.
+  // ITEM-PB-9: rematch progress.
   const [rematchPending, setRematchPending] = useState(false);
-  const [presetPending, setPresetPending] = useState(false);
-  const [presetError, setPresetError] = useState<string | null>(null);
   // T-90 ITEM-PREV-4a: seconds left on the client-side auto-surrender badge
   // (`3 -> 2 -> 1`), or null while no defenseless defense is armed.
   const [surrenderSeconds, setSurrenderSeconds] = useState<number | null>(null);
@@ -1720,21 +1716,6 @@ function LocalGamePage({
       .finally(() => setRematchPending(false));
   };
 
-  // QA presets: one click drops the reviewer into a scripted position.
-  const startPreset = (presetId: string) => {
-    if (presetPending) return;
-    setPresetPending(true);
-    setPresetError(null);
-    createPresetGame(presetId)
-      .then((created) => {
-        navigateToGame(created.gameId, created.defaultPlayerId);
-      })
-      .catch((reason: unknown) => {
-        console.warn('Could not start the QA preset', reason);
-        setPresetError(reason instanceof Error ? reason.message : String(reason));
-      })
-      .finally(() => setPresetPending(false));
-  };
   // Req 14 / T-90 ITEM-PREV-4b: the Pass button counts down while the viewer's
   // throw-in clock runs, and reads `1` while the client auto-pass is armed (the
   // client timer is always the smaller of the two).
@@ -1797,35 +1778,6 @@ function LocalGamePage({
           {/* ITEM-14a: PLAYERS is the top element of the left column and the
               only POV switcher in the UI. */}
           {playersPanel}
-
-          {/* QA presets: jump straight into a scripted position in one click. */}
-          <section
-            class="panel qa-scenarios-panel"
-            data-testid="qa-scenarios"
-            aria-label="QA Scenarios"
-          >
-            <h2>⚡ QA Scenarios</h2>
-            <div class="qa-scenario-buttons">
-              {QA_SCENARIOS.map((scenario) => (
-                <button
-                  key={scenario.id}
-                  type="button"
-                  class="qa-scenario-button"
-                  data-preset={scenario.id}
-                  data-testid={`preset-btn-${scenario.id}`}
-                  disabled={presetPending}
-                  onClick={() => startPreset(scenario.id)}
-                >
-                  {scenario.label}
-                </button>
-              ))}
-            </div>
-            {presetError ? (
-              <p class="qa-scenario-error" role="alert">
-                {presetError}
-              </p>
-            ) : null}
-          </section>
 
           <section class="panel" aria-label="How to Play">
             <h2>How to Play</h2>

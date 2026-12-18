@@ -182,141 +182,15 @@ body {
   color: var(--app-text-strong);
 }
 
-.lobby-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 420px;
-  padding: 16px;
-  background: var(--app-panel);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-roundness);
-  box-sizing: border-box;
-}
-
-/* T-90 ITEM-1a: the lobby's selected player count and the primary Create Game
-   action use the Royal Blue / Cobalt selection family. */
-.lobby-form .field select {
-  border-color: var(--ui-select-border);
-  box-shadow: inset 0 0 0 1px var(--ui-select-bg);
-}
-
-.lobby-form .action-button.green,
 .game-over-banner .action-button.banner-rematch-button {
   background: var(--ui-select-accent);
   color: #f8fafc;
   box-shadow: 0 0 10px 2px var(--ui-select-glow);
 }
 
-/* T-90-4 ITEM-5: the lobby's primary action is flat at rest; its cobalt glow is
-   reserved for hover/focus. The game-over Rematch banner keeps its emphasis. */
-.lobby-form .action-button.green {
-  box-shadow: none;
-}
-
-.lobby-form .action-button.green:hover:not(:disabled),
 .game-over-banner .action-button.banner-rematch-button:hover:not(:disabled) {
   background: var(--ui-select-accent);
   box-shadow: 0 0 14px 3px var(--ui-select-glow);
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-}
-
-.field select,
-.field input {
-  padding: 8px 10px;
-  border-radius: calc(var(--app-roundness) * 0.75);
-  border: 1px solid var(--app-border);
-  background: var(--app-input-bg);
-  color: var(--app-text);
-  font-size: 14px;
-}
-
-.field select:focus-visible,
-.field input:focus-visible {
-  outline: 2px solid var(--ui-select-accent);
-  outline-offset: 1px;
-  border-color: var(--ui-select-accent);
-  box-shadow: 0 0 10px 2px var(--ui-select-glow);
-}
-
-.field select option {
-  background: var(--app-input-bg);
-  color: var(--app-text);
-}
-
-.name-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
-}
-
-.checkbox-field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--app-text);
-}
-
-.checkbox-field input {
-  accent-color: var(--ui-select-accent);
-}
-
-.error-banner {
-  margin: 12px 0;
-  padding: 10px 12px;
-  background: rgba(204, 51, 51, 0.18);
-  border-left: 3px solid #c33;
-  border-radius: 6px;
-  color: #f0b3b3;
-}
-
-html[data-theme='light'] .error-banner {
-  background: rgba(204, 51, 51, 0.1);
-  color: #8f1d1d;
-}
-
-.created-game,
-.created-room {
-  margin-top: 18px;
-  padding: 14px 16px;
-  background: var(--app-panel);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-roundness);
-  box-sizing: border-box;
-}
-
-.created-game code,
-.created-room code {
-  color: var(--app-text-strong);
-}
-
-.player-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.player-tabs a {
-  padding: 8px 12px;
-  background: var(--app-input-bg);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-roundness);
-  color: var(--app-text);
-  text-decoration: none;
-}
-
-.player-tabs a:hover,
-.player-tabs a:focus-visible {
-  border-color: var(--ui-select-accent);
-  color: var(--ui-select-text);
-  box-shadow: 0 0 10px 2px var(--ui-select-glow);
 }
 
 .game-page {
@@ -371,55 +245,6 @@ html[data-theme='light'] .error-banner {
 
 .hand-sort-box .sort-bar {
   width: 100%;
-}
-
-.lobby-page > .qa-scenarios-panel {
-  margin-top: 16px;
-}
-
-/* ⚡ QA Scenarios: compact one-click preset buttons in the lobby and the game's
-   left sidebar. */
-.qa-scenarios-panel {
-  gap: 8px;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-.qa-scenario-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.qa-scenario-button {
-  min-width: 0;
-  padding: 7px 10px;
-  font-size: 12px;
-  text-align: left;
-  color: var(--app-text);
-  background: var(--app-input-bg);
-  border: 1px solid var(--app-border);
-  border-radius: calc(var(--app-roundness) * 0.75);
-  cursor: pointer;
-}
-
-.qa-scenario-button:hover:not(:disabled),
-.qa-scenario-button:focus-visible {
-  border-color: var(--ui-select-accent);
-  color: var(--ui-select-text);
-  box-shadow: 0 0 10px 2px var(--ui-select-glow);
-}
-
-.qa-scenario-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.qa-scenario-error {
-  margin: 0;
-  font-size: 12px;
-  color: #d9534f;
 }
 
 .game-sidebar {
@@ -1966,14 +1791,6 @@ html[data-theme='light'] .pov-tab.active {
   color: var(--ui-select-text);
 }
 
-/* Left sidebar: ⚡ QA Scenarios hover/focus. */
-html[data-theme='light'] .qa-scenario-button:hover:not(:disabled),
-html[data-theme='light'] .qa-scenario-button:focus-visible {
-  border-color: var(--ui-select-accent);
-  box-shadow: 0 0 12px 2px var(--ui-select-glow);
-  color: var(--ui-select-text);
-}
-
 /* Left sidebar: Replay navigation hover/focus uses the same chrome family. */
 html[data-theme='light'] .review-nav-button:hover:not(:disabled),
 html[data-theme='light'] .review-nav-button:focus-visible {
@@ -2022,27 +1839,7 @@ html[data-theme='light'] .turn-clock[data-low-time='true'] {
   text-shadow: 0 0 12px var(--clock-urgent-glow);
 }
 
-/* Lobby: the player-count / seat selectors and every focused field. */
-html[data-theme='light'] .lobby-form .field select,
-html[data-theme='light'] .lobby-form .field input {
-  border-color: #94a3b8;
-}
-
-html[data-theme='light'] .lobby-form .field select {
-  border-color: var(--ui-select-border);
-  box-shadow: inset 0 0 0 1px var(--ui-select-bg);
-}
-
-html[data-theme='light'] .lobby-form .field select:focus-visible,
-html[data-theme='light'] .lobby-form .field input:focus-visible {
-  outline: 2px solid var(--ui-select-accent);
-  outline-offset: 1px;
-  border-color: var(--ui-select-accent);
-  box-shadow: 0 0 12px 2px var(--ui-select-glow);
-}
-
-/* Lobby: the primary Create Game button and the game-over Rematch button. */
-html[data-theme='light'] .lobby-form .action-button.green,
+/* Lobby: the game-over Rematch button. */
 html[data-theme='light'] .game-over-banner .action-button.banner-rematch-button {
   color: #f8fafc;
   box-shadow:
@@ -2050,23 +1847,10 @@ html[data-theme='light'] .game-over-banner .action-button.banner-rematch-button 
     inset 0 0 8px var(--ui-select-bg);
 }
 
-/* T-90-4 ITEM-5: no resting glow on the lobby's primary action in Light either. */
-html[data-theme='light'] .lobby-form .action-button.green {
-  box-shadow: none;
-}
-
-html[data-theme='light'] .lobby-form .action-button.green:hover:not(:disabled),
 html[data-theme='light'] .game-over-banner .action-button.banner-rematch-button:hover:not(:disabled) {
   box-shadow:
     0 0 16px 4px var(--ui-select-glow),
     inset 0 0 8px var(--ui-select-bg);
-}
-
-html[data-theme='light'] .player-tabs a:hover,
-html[data-theme='light'] .player-tabs a:focus-visible {
-  border-color: var(--ui-select-accent);
-  box-shadow: 0 0 12px 2px var(--ui-select-glow);
-  color: var(--ui-select-text);
 }
 
 /* ITEM-3: high-contrast light-theme WINNER / OUT / DURAK / PASSED labels in the

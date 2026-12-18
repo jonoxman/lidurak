@@ -298,7 +298,7 @@ describe('M2 LobbyPage', () => {
     );
     // T-96b: the M2 selection chrome resolves from the M1 cobalt family, so a
     // Theme -> Palettes swap re-colours the tabs, tiles and Create-a-Game
-    // controls together with the M1 `Local game` form below them.
+    // controls together.
     expect(lobbyCss).toMatch(
       /\.m2-lobby-tab\.active\s*\{[^}]*var\(--ui-select-accent\)/,
     );
@@ -869,12 +869,26 @@ describe('M2 LobbyPage', () => {
     ).toBe(false);
   });
 
-  it('keeps the existing local game editor available below the M2 lobby', () => {
+  it('removes the Local game section and all Milestone 1 presets from the lobby', () => {
     renderLobby();
 
-    expect(screen.getByLabelText('Players')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Create Game' })).toBeTruthy();
-    expect(screen.getByTestId('qa-scenarios')).toBeTruthy();
+    expect(screen.getByTestId('m2-lobby')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Local game/i })).toBeNull();
+    expect(document.querySelector('.local-game-section')).toBeNull();
+    expect(document.querySelector('details')).toBeNull();
+    expect(document.querySelector('section[aria-label="Local game"]')).toBeNull();
+    expect(screen.queryByLabelText('Players')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Create Game$/ })).toBeNull();
+    expect(screen.queryByTestId('qa-scenarios')).toBeNull();
+    expect(document.querySelector('.qa-scenario-button')).toBeNull();
+    expect(document.querySelectorAll('[data-preset]')).toHaveLength(0);
+
+    // The Milestone 2 tabs and Milestone 2 QA presets stay wired.
+    expect(screen.getByRole('tab', { name: 'Quick Pairing' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Lobby Pool/ })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Create a Game' })).toBeTruthy();
+    expect(screen.getByTestId('qa-lobby-presets')).toBeTruthy();
+    expect(screen.getByTestId('qa-seed-lobby')).toBeTruthy();
   });
 });
 
